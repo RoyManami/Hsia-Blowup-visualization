@@ -16,7 +16,7 @@ Every individual point blow-up can be stepped through and is drawn as a Mumford-
 
 ## Credits
 
-Built by [Joe Silverman](https://www.math.brown.edu/johsilve/) (Brown University) and [Manami Roy](https://math.lafayette.edu/people/manami-roy/) (Lafayette College) at [ICERM](https://icerm.brown.edu/), during the Hot Topics workshop [AI-assisted coding for Mathematical Exploration](https://icerm.brown.edu/program/hot_topics_workshop/htw-26-aia) (December 11–13, 2026).
+Built by [Joe Silverman](https://www.math.brown.edu/johsilve/) (Brown University) and [Manami Roy](https://manamiroy.github.io/) (Lafayette College) at [ICERM](https://icerm.brown.edu/), during the Hot Topics workshop [AI-assisted coding for Mathematical Exploration](https://icerm.brown.edu/program/hot_topics_workshop/htw-26-aia) (December 11–13, 2026).
 
 ## Mathematical conventions
 
