@@ -12,6 +12,12 @@ An interactive visualisation of the sequence of blow-ups from L.-C. Hsia, *A wea
 
 Every individual point blow-up can be stepped through and is drawn as a Mumford-style picture of the arithmetic surface.
 
+**Live app:** https://roymanami.github.io/Hsia-Blowup-visualization/
+
+## Credits
+
+Built by [Joe Silverman](https://www.math.brown.edu/johsilve/) (Brown University) and [Manami Roy](https://math.lafayette.edu/people/manami-roy/) (Lafayette College) at [ICERM](https://icerm.brown.edu/), during the Hot Topics workshop [AI-assisted coding for Mathematical Exploration](https://icerm.brown.edu/program/hot_topics_workshop/htw-26-aia) (December 11–13, 2026).
+
 ## Mathematical conventions
 
 - Closed points of any degree d over F_p are blown up. The exceptional curve is a P¹ over F_{p^d}, drawn with d strands. Internally, components are Frobenius orbits of discs D(a, |p|^r), with a in Q_p^ur written in Teichmüller digits.
