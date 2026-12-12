@@ -1,0 +1,4 @@
+# the paper itself is not redistributable (numdam terms)
+*.pdf
+.DS_Store
+.Rhistory

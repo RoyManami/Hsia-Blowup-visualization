@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolving rational maps over Z_(p) by blowing up</title>
+<script>
+  // apply the saved theme before first paint (day mode by default)
+  try {
+    var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('bu-theme');
+    if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Blowing up P¹ over Z<sub>(p)</sub></h1>
+    <span class="sub">Hsia's sequence of blow-ups (Compositio Math. 100, 1996, §3.2)</span>
+    <nav id="nav">
+      <a href="#" data-view="app" class="on">App</a>
+      <a href="#about" data-view="about">About</a>
+    </nav>
+  </div>
+  <form id="inputs" autocomplete="off">
+    <label class="fz">f(z) =
+      <input id="fz" type="text" spellcheck="false" value="(z^3 - z)/p" title="Rational function of z with rational coefficients. The symbol p stands for the prime.">
+    </label>
+    <label>p =
+      <input id="prime" type="number" min="2" max="997" value="3">
+    </label>
+    <label>N =
+      <input id="maxN" type="number" min="0" max="12" value="4" title="Maximal number of stages X_1, …, X_N">
+    </label>
+    <button id="run" type="submit">Resolve</button>
+    <select id="presets" title="Examples">
+      <option value="">Examples…</option>
+    </select>
+    <button id="themeBtn" type="button" title="Switch to night mode">☾</button>
+  </form>
+</header>
+
+<main>
+  <section id="stage">
+    <div id="canvasWrap">
+      <canvas id="gl"></canvas>
+      <canvas id="txt"></canvas>
+      <div id="tooltip" hidden></div>
+      <div id="busy" hidden>Computing…</div>
+      <div id="viewBtns">
+        <button id="zoomOut" title="Zoom out">−</button>
+        <button id="zoomIn" title="Zoom in">+</button>
+        <button id="fitBtn" title="Fit picture to window">Fit</button>
+        <span class="sep"></span>
+        <button id="pngBtn" title="Download the current picture as PNG">PNG</button>
+        <button id="svgBtn" title="Download the current picture as SVG (vector)">SVG</button>
+        <button id="recBtn" title="Play all steps from the start and download the animation as a video">● Rec</button>
+        <span class="sep"></span>
+        <button id="panelBtn" title="Show/hide side panel">Panel</button>
+      </div>
+    </div>
+    <div id="timeline">
+      <div class="controls">
+        <button id="first" title="First step">⏮</button>
+        <button id="prev" title="Previous step (←)">◀</button>
+        <button id="play" title="Play / pause (space)">▶</button>
+        <button id="next" title="Next step (→)">▶|</button>
+        <button id="last" title="Last step">⏭</button>
+        <input id="slider" type="range" min="0" max="0" value="0">
+        <span id="stepNo"></span>
+      </div>
+      <div id="stageChips"></div>
+      <div id="caption"></div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <div class="card" id="summaryCard">
+      <h2>Map</h2>
+      <div id="summary"></div>
+    </div>
+    <div class="card">
+      <h2>Rational fixed points <span class="muted">(Thm 3.1, Prop 4.1)</span></h2>
+      <div id="fixed"></div>
+    </div>
+    <div class="card">
+      <h2>Current step</h2>
+      <div id="stepInfo"></div>
+    </div>
+    <div class="card">
+      <h2>Components and φ</h2>
+      <div id="compList"></div>
+    </div>
+    <div class="card">
+      <h2>Sections</h2>
+      <p class="muted small">Z<sub>(p)</sub>-points drawn as horizontal curves from the generic fibre to where they meet the special fibre. Comma-separated rationals; ∞ allowed; p means the prime.</p>
+      <input id="sections" type="text" spellcheck="false" value="0, 1, -1, ∞">
+      <label class="small"><input id="showFixed" type="checkbox" checked> also draw rational fixed points</label>
+    </div>
+    <div class="card">
+      <h2>Log</h2>
+      <ol id="log"></ol>
+    </div>
+    <div class="card help">
+      <h2>How to read the picture</h2>
+      <ul>
+        <li>The vertical line on the left is the generic fibre P¹<sub>Q</sub> over the generic point of Spec Z<sub>(p)</sub>. The curves on the right are the special fibre over (p).</li>
+        <li>Each special-fibre component is a P¹ over F<sub>p<sup>d</sup></sub>. It corresponds to (a Galois orbit of) closed discs D(a, |p|<sup>r</sup>). A component of degree d &gt; 1 is drawn with d parallel strands.</li>
+        <li>Colours show the stage X<sub>i</sub> in which a component was created. Small rings mark the nodes, which are excluded from the smooth locus.</li>
+        <li><span class="red">Red pulsing points</span> are the closed points where φ fails to extend to a morphism of smooth loci. These are the points of indeterminacy that get blown up next. The <span class="amber">amber</span> point is the one being blown up in the current step.</li>
+        <li>[κ] denotes the Teichmüller lift of κ. When F<sub>p<sup>m</sup></sub> ≠ F<sub>p</sub>, α is the chosen primitive element; it is written <i>a</i> in labels.</li>
+        <li>Stop rule (Hsia): stop at X<sub>k</sub> once φ<sub>k</sub> : (X<sub>k</sub>)<sup>sm</sup> → (X<sub>k</sub>)<sup>sm</sup> is a morphism.</li>
+      </ul>
+      <p class="muted small">Drag to pan, scroll to zoom, double-click to fit. Keys: ← → step, space play.</p>
+    </div>
+  </aside>
+</main>
+
+<section id="about" hidden>
+  <div class="about-inner">
+    <h2>About</h2>
+    <p>This app is meant to help people understand, visually, how a rational map on the projective line is resolved over Z<sub>(p)</sub> by a sequence of blow-ups.</p>
+    <p>You give a rational function φ(z) ∈ Q(z), a prime p and a maximum number of stages N. The app runs the algorithm of L.-C. Hsia (§3.2 of the paper below) over Z<sub>(p)</sub> using exact (BigInt) arithmetic:</p>
+    <ul>
+      <li>It starts from X<sub>0</sub> = P¹ over Z<sub>(p)</sub>. It blows up closed points of the special fibre until φ extends to a morphism X<sub>1</sub><sup>sm</sup> → X<sub>0</sub><sup>sm</sup> of smooth loci.</li>
+      <li>It then tests whether φ<sub>1</sub> : X<sub>1</sub><sup>sm</sup> ⇢ X<sub>1</sub><sup>sm</sup> is a morphism. If not, it blows up again to get X<sub>2</sub> → X<sub>1</sub>, and so on.</li>
+      <li>It stops at the first X<sub>k</sub> for which φ<sub>k</sub> is a morphism (X<sub>k</sub>)<sup>sm</sup> → (X<sub>k</sub>)<sup>sm</sup>, or after X<sub>N</sub>.</li>
+    </ul>
+    <p>Each stage is built from blow-ups at reduced closed points, so every model stays regular with a reduced, normal-crossings special fibre. Closed points of any degree d over F<sub>p</sub> are allowed. Their exceptional curves are copies of P¹ over F<sub>p<sup>d</sup></sub>, drawn with d strands. Internally, a component is a Frobenius orbit of closed discs D(a, |p|<sup>r</sup>) with a ∈ Q<sub>p</sub><sup>ur</sup>. φ is tested on each smooth closed point (a residue class of such a disc) through the reduction of φ there.</p>
+    <p>The side panel also lists the rational fixed points of φ with their multipliers. By Hsia's Theorem 3.1 and Proposition 4.1, a repelling rational fixed point rules out a weak Néron model, so for such maps the process never stops. The picture of the arithmetic surface is schematic: components are drawn as straight segments, and the chart equations are not shown.</p>
+
+    <h3>How to use it</h3>
+    <ul>
+      <li>Enter f(z) using +, −, *, / and ^. The letter p stands for the prime. Then enter p and N (0 to 12) and press <b>Resolve</b>, or pick one of the <b>Examples</b>.</li>
+      <li>Step through the blow-ups with ◀ ▶ (or the arrow keys), press <b>Play</b> (or space), or jump to a stage X<sub>i</sub> with the chips under the slider. Red points are points of indeterminacy, and the amber point is the one being blown up.</li>
+      <li>Hover a component to see its disc, its residue field and what φ does to it. Drag to pan, and scroll or use − / + to zoom.</li>
+      <li><b>PNG</b> and <b>SVG</b> download the current picture. <b>● Rec</b> plays all steps and downloads the animation as a video.</li>
+      <li>The URL records the map, the prime, N and the current step, so a picture can be shared by sharing the link.</li>
+    </ul>
+
+    <h3>Credits</h3>
+    <p>Built by <a href="https://www.math.brown.edu/johsilve/" target="_blank" rel="noopener">Joe Silverman</a> (Brown University) and <a href="https://math.lafayette.edu/people/manami-roy/" target="_blank" rel="noopener">Manami Roy</a> (Lafayette College) at <a href="https://icerm.brown.edu/" target="_blank" rel="noopener">ICERM</a>, for the Hot Topics workshop <a href="https://icerm.brown.edu/program/hot_topics_workshop/htw-26-aia" target="_blank" rel="noopener">“AI-assisted coding for Mathematical Exploration”</a>, December 11–13, 2026.</p>
+
+    <h3>References</h3>
+    <ul class="refs">
+      <li>L.-C. Hsia, <i>A weak Néron model with applications to p-adic dynamical systems</i>, Compositio Math. <b>100</b> (1996), 277–304.</li>
+      <li>G. Call and J. H. Silverman, <i>Canonical heights on varieties with morphisms</i>, Compositio Math. <b>89</b> (1993), 163–205.</li>
+      <li>S. Bosch, W. Lütkebohmert and M. Raynaud, <i>Néron Models</i>, Springer-Verlag, 1990.</li>
+    </ul>
+    <p class="muted">Everything runs locally in your browser: plain HTML, CSS, JavaScript and WebGL, with no external libraries.</p>
+    <p><a href="#" data-view="app">← Back to the app</a></p>
+  </div>
+</section>
+
+<script src="js/qpoly.js"></script>
+<script src="js/field.js"></script>
+<script src="js/blowup.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
