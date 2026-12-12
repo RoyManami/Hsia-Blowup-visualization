@@ -651,10 +651,11 @@
       // horizontal component from below (transversally) instead of running along it
       const tc = lay.comps.get(P.comp);
       const horiz = tc && Math.abs(tc.d[0]) > 0.5;
-      const c1 = [a[0] + (b[0] - a[0]) * 0.55, a[1]];
-      const D = Math.min(1.6, 0.35 * Math.abs(b[0] - a[0]) + 0.2);
-      const c2 = horiz ? [b[0], b[1] - D] : [b[0] - 0.3 * (b[0] - a[0]), b[1]];
-      if (horiz && Math.abs(a[1] - b[1]) < 1e-9) { c1[1] = a[1] - D; }
+      const c1 = [a[0] + (b[0] - a[0]) * 0.5, a[1]];
+      // a horizontal component is met diagonally from the lower left, a
+      // vertical one horizontally: always transversal, never a loop
+      const k = Math.min(1.0, 0.12 * Math.abs(b[0] - a[0]) + 0.15);
+      const c2 = horiz ? [b[0] - k, b[1] - k] : [b[0] - 0.3 * (b[0] - a[0]), b[1]];
       const pts = [];
       for (let i = 0; i <= 40; i++) {
         const t = i / 40, u = 1 - t;
